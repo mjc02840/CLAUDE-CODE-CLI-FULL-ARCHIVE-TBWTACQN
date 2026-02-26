@@ -13,6 +13,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from claude_archive.database import Database
 from claude_archive.search import Search
 from claude_archive.export import Exporter
+from claude_archive.analytics import Analytics
+from claude_archive.ml_tagger import MLTagger
+from claude_archive.decisions import Decisions
 
 app = Flask(__name__, template_folder='templates', static_folder='static')
 
@@ -245,6 +248,91 @@ def remove_tag(conv_id):
     except Exception as e:
         db.close()
         return jsonify({'error': str(e)}), 500
+
+
+@app.route('/analytics')
+def view_analytics():
+    """Advanced analytics page."""
+    db = get_db()
+    analytics = Analytics(db)
+
+    trends = analytics.get_conversation_trends(30)
+    complexity = analytics.get_conversation_complexity()
+    length_dist = analytics.get_conversation_length_distribution()
+    expertise = analytics.get_all_expertise_scores()
+    problem_metrics = analytics.get_problem_solving_metrics()
+
+    db.close()
+
+    return render_template('analytics.html',
+                         trends=trends,
+                         complexity=complexity,
+                         length_dist=length_dist,
+                         expertise=expertise,
+                         problem_metrics=problem_metrics)
+
+
+@app.route('/api/analytics/trends')
+def api_trends():
+    """Get conversation trends."""
+    days = request.args.get('days', 30, type=int)
+
+    db = get_db()
+    analytics = Analytics(db)
+    trends = analytics.get_conversation_trends(days)
+    db.close()
+
+    return jsonify({'trends': trends})
+
+
+@app.route('/api/analytics/expertise')
+def api_expertise():
+    """Get expertise scores."""
+    db = get_db()
+    analytics = Analytics(db)
+    scores = analytics.get_all_expertise_scores()
+    db.close()
+
+    return jsonify({'expertise': scores})
+
+
+@app.route('/api/analytics/problems')
+def api_problems():
+    """Get problem solving metrics."""
+    db = get_db()
+    analytics = Analytics(db)
+    metrics = analytics.get_problem_solving_metrics()
+    db.close()
+
+    return jsonify({'metrics': metrics})
+
+
+@app.route('/api/ml-tag/<int:conv_id>')
+def api_ml_tag(conv_id):
+    """Apply ML-based tags to conversation."""
+    db = get_db()
+    search = get_search(db)
+
+    conv = search.get_conversation(conv_id)
+    if not conv:
+        db.close()
+        return jsonify({'error': 'Not found'}), 404
+
+    # Analyze with ML
+    analysis = MLTagger.analyze_conversation(conv, conv['messages'])
+    tags = MLTagger.generate_smart_tags(analysis)
+
+    # Add tags to database
+    for tag in tags:
+        db.add_tag(conv_id, tag, category='ml')
+
+    db.close()
+
+    return jsonify({
+        'conversation_id': conv_id,
+        'analysis': analysis,
+        'tags': tags
+    })
 
 
 @app.errorhandler(404)

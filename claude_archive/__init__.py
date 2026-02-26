@@ -14,6 +14,9 @@ from .parser import Parser
 from .search import Search
 from .tagger import Tagger
 from .export import Exporter
+from .analytics import Analytics
+from .ml_tagger import MLTagger
+from .decisions import Decisions
 
 __all__ = [
     "Database",
@@ -21,4 +24,7 @@ __all__ = [
     "Search",
     "Tagger",
     "Exporter",
+    "Analytics",
+    "MLTagger",
+    "Decisions",
 ]
