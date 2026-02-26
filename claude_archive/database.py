@@ -241,6 +241,12 @@ class Database:
     def add_conversation(self, data: Dict[str, Any]) -> int:
         """Add conversation to database."""
         try:
+            import json
+            # Convert account dict to JSON string if needed
+            account = data.get('account')
+            if isinstance(account, dict):
+                account = json.dumps(account)
+
             self.cursor.execute("""
                 INSERT INTO conversations (
                     uuid, name, summary, created_at, updated_at,
@@ -253,7 +259,7 @@ class Database:
                 data.get('summary'),
                 data.get('created_at'),
                 data.get('updated_at'),
-                data.get('account'),
+                account,
                 data.get('message_count', 0),
                 data.get('first_message_preview'),
                 data.get('source', 'claude.ai'),
