@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Topics - CLAUDE-ARCHIVE{% endblock %}
+
+{% block content %}
+<h1>Topics</h1>
+<p>Browse all topics in your archive</p>
+
+<div class="topics-grid">
+    {% for topic, count in topics %}
+    <div class="topic-card">
+        <h3><a href="#topic-{{ topic }}">{{ topic }}</a></h3>
+        <p class="count">{{ count }} conversations</p>
+        <a href="#" class="btn-small" onclick="loadTopic('{{ topic }}'); return false;">View</a>
+    </div>
+    {% endfor %}
+</div>
+
+<div id="topicDetail" class="topic-detail" style="display: none;">
+    <h2 id="topicName"></h2>
+    <div id="topicConversations"></div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function loadTopic(topic) {
+    document.getElementById('topicName').textContent = topic;
+    document.getElementById('topicConversations').innerHTML = '<p>Loading...</p>';
+    document.getElementById('topicDetail').style.display = 'block';
+
+    fetch(`/api/topic/${encodeURIComponent(topic)}`)
+        .then(r => r.json())
+        .then(data => {
+            const html = data.conversations.map(conv => `
+                <div class="result-item">
+                    <h3><a href="/conversation/${conv.id}">${conv.name}</a></h3>
+                    <p class="meta">${conv.created_at.split('T')[0]} • ${conv.message_count} messages</p>
+                </div>
+            `).join('');
+
+            document.getElementById('topicConversations').innerHTML = html;
+        });
+}
+</script>
+{% endblock %}

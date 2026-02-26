@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{{ conversation.name }} - CLAUDE-ARCHIVE{% endblock %}
+
+{% block content %}
+<div class="conversation-header">
+    <h1>{{ conversation.name }}</h1>
+    <div class="meta">
+        <span>📅 {{ conversation.created_at[:10] }}</span>
+        <span>💬 {{ conversation.message_count }} messages</span>
+    </div>
+</div>
+
+{% if conversation.summary %}
+<div class="summary-box">
+    <h3>Summary</h3>
+    <p>{{ conversation.summary }}</p>
+</div>
+{% endif %}
+
+{% if conversation.topics %}
+<div class="topics-tags">
+    <div class="topics">
+        <strong>Topics:</strong>
+        {% for topic in conversation.topics %}
+        <span class="topic">{{ topic }}</span>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if conversation.tags %}
+<div class="tags-list">
+    <strong>Tags:</strong>
+    {% for tag in conversation.tags %}
+    <span class="tag">{{ tag }}</span>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="messages-container">
+    <h3>Conversation</h3>
+    {% for message in conversation.messages %}
+    <div class="message {% if message.role == 'user' %}user-message{% else %}assistant-message{% endif %}">
+        <div class="message-role">
+            {% if message.role == 'user' %}👤 YOU{% else %}🤖 CLAUDE{% endif %}
+        </div>
+        <div class="message-content">
+            {% if message.has_code %}
+            <pre><code>{{ message.content }}</code></pre>
+            {% else %}
+            <p>{{ message.content }}</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="conversation-actions">
+    <a href="/" class="btn">← Back to Search</a>
+</div>
+
+{% endblock %}

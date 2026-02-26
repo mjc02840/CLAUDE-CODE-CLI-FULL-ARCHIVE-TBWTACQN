@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Search - CLAUDE-ARCHIVE{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Search Your Archive</h1>
+    <p>Find your past solutions instantly across {{ stats.total_conversations }} conversations</p>
+</div>
+
+<div class="search-container">
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search conversations..." autocomplete="off">
+        <button id="searchBtn">Search</button>
+    </div>
+
+    <div class="filters">
+        <select id="topicFilter">
+            <option value="">All Topics</option>
+            {% for topic in topics %}
+            <option value="{{ topic }}">{{ topic }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+<div id="results" class="results-container" style="display: none;">
+    <h2>Results (<span id="resultCount">0</span>)</h2>
+    <div id="resultsList" class="results-list"></div>
+</div>
+
+<div id="noResults" class="no-results" style="display: none;">
+    <p>❌ No conversations found. Try a different search.</p>
+</div>
+
+<div id="loading" class="loading" style="display: none;">
+    <p>🔍 Searching...</p>
+</div>
+
+<div class="stats-card">
+    <h3>Archive Overview</h3>
+    <ul>
+        <li>📚 <strong>{{ stats.total_conversations }}</strong> Conversations</li>
+        <li>💬 <strong>{{ stats.total_messages }}</strong> Messages</li>
+        <li>🏷️ <strong>{{ stats.unique_topics }}</strong> Topics</li>
+        <li>🎯 <strong>{{ stats.unique_tags }}</strong> Tags</li>
+    </ul>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('searchBtn').addEventListener('click', function() {
+    const query = document.getElementById('searchInput').value.trim();
+    if (query) {
+        search(query);
+    }
+});
+
+document.getElementById('searchInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        const query = this.value.trim();
+        if (query) {
+            search(query);
+        }
+    }
+});
+
+function search(query) {
+    const topic = document.getElementById('topicFilter').value;
+
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('results').style.display = 'none';
+    document.getElementById('noResults').style.display = 'none';
+
+    let url = `/api/search?q=${encodeURIComponent(query)}`;
+    if (topic) {
+        url += `&topic=${encodeURIComponent(topic)}`;
+    }
+
+    fetch(url)
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('loading').style.display = 'none';
+
+            if (data.count === 0) {
+                document.getElementById('noResults').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('resultCount').textContent = data.count;
+            const resultsList = document.getElementById('resultsList');
+            resultsList.innerHTML = '';
+
+            data.results.forEach(conv => {
+                const div = document.createElement('div');
+                div.className = 'result-item';
+                div.innerHTML = `
+                    <h3><a href="/conversation/${conv.id}">${conv.name}</a></h3>
+                    <p class="meta">
+                        <span class="date">${conv.created_at.split('T')[0]}</span>
+                        <span class="messages">${conv.message_count} messages</span>
+                    </p>
+                    <p class="summary">${conv.summary ? conv.summary.substring(0, 200) + '...' : ''}</p>
+                `;
+                resultsList.appendChild(div);
+            });
+
+            document.getElementById('results').style.display = 'block';
+        })
+        .catch(err => {
+            document.getElementById('loading').style.display = 'none';
+            alert('Error: ' + err);
+        });
+}
+</script>
+{% endblock %}
