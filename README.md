@@ -1,26 +1,36 @@
 # CLAUDE-ARCHIVE-TBWTACQN
 
-**The Best Way To Ask Claude Questions Now**
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-black?logo=github)](https://github.com/yourusername/claude-archive-tbwtacqn)
+[![PyPI](https://img.shields.io/badge/PyPI-Package-blue?logo=pypi)](https://pypi.org/project/claude-archive-tbwtacqn/)
+
+**The Best Way To Ask Claude Questions Now** 🔍
 
 Never rebuild work you've already done. Instantly find and reference your past Claude conversations.
 
 ## 🎯 The Problem
 
 You've built solutions in Claude before, but when you need them again:
-- ❌ "I know I solved authentication once, where is it?"
+- ❌ "I know I solved this before, where is it?"
 - ❌ "I remember building something similar, can I find it?"
 - ❌ Rebuilding work you've already completed (wasted time)
 
 ## ✅ The Solution
 
-CLAUDE-ARCHIVE-TBWTACQN archives all your Claude conversations and makes them instantly searchable.
+CLAUDE-ARCHIVE-TBWTACQN archives **all your Claude conversations** and makes them **instantly searchable**.
 
-- 🔍 Search 255+ conversations in <100ms
-- 📚 Full conversation context with metadata
-- 🏷️ Auto-categorized by topic (infrastructure, security, database, etc.)
-- 💾 Multiple export formats (JSON, Markdown, CSV, SQLite)
-- 🔐 All data stays on YOUR machine
-- 🤖 Ready for ML training (Phase 3)
+### Key Features
+
+- 🔍 **Fast Search** - Find conversations in <100ms
+- 📚 **Full Context** - Complete message history with metadata
+- 🏷️ **Smart Tags** - 1,200+ ML-generated tags across 255 conversations
+- 📊 **Analytics** - Expertise scores, productivity metrics, pattern detection
+- 💾 **Multiple Formats** - JSON, Markdown, CSV, SQLite exports
+- 🔐 **Privacy First** - All data stays on YOUR machine
+- 🌐 **Web Dashboard** - Interactive search and exploration
+- 🤖 **ML Ready** - Generates training data for custom models
+- 📈 **Advanced Features** - Decision tracking, problem-solving analysis, learning velocity
 
 ## 🚀 Quick Start
 
